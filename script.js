@@ -39,11 +39,27 @@ document.addEventListener('DOMContentLoaded', function() {
     let interval = null;
     let lastTime = Date.now();
     
+    // Settings, remembered in this browser when possible. Both default to on.
+    const settings = { keepAwake: true, sound: true };
+    try {
+        Object.assign(settings, JSON.parse(localStorage.getItem('v60-settings') || '{}'));
+    } catch (err) {
+        // Storage unavailable: use the defaults
+    }
+    
+    function saveSettings() {
+        try {
+            localStorage.setItem('v60-settings', JSON.stringify(settings));
+        } catch (err) {
+            // Not saved, still works for this visit
+        }
+    }
+    
     // Keep the screen on while the page is open
     let wakeLock = null;
     
     async function keepScreenOn() {
-        if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+        if (!settings.keepAwake || !('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
         try {
             wakeLock = await navigator.wakeLock.request('screen');
             wakeLock.addEventListener('release', function() {
@@ -58,6 +74,88 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('visibilitychange', keepScreenOn);
     // Some browsers only grant the lock after a user gesture
     document.addEventListener('pointerdown', keepScreenOn);
+    
+    // Sound cues. The audio context is created from a click so browsers allow it.
+    let audioCtx = null;
+    let cueStep = 0;        // last pour we have signalled
+    let finishCued = false; // dripper-off signal given
+    
+    function ensureAudio() {
+        if (!audioCtx) {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (err) {
+                audioCtx = null;
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    
+    function beep(times, frequency) {
+        if (!settings.sound || !audioCtx) return;
+        const start = audioCtx.currentTime;
+        for (let i = 0; i < times; i++) {
+            const at = start + i * 0.25;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(0.3, at + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(at);
+            osc.stop(at + 0.2);
+        }
+    }
+    
+    // Called on every timer tick: one beep when the next pour begins, three at the end
+    function checkCues() {
+        const t = time / 1000;
+        let index = 0;
+        pourSteps.forEach((step, i) => {
+            if (t >= step.startSec) index = i;
+        });
+        if (index > cueStep) {
+            cueStep = index;
+            beep(1, 880);
+        }
+        if (t >= finishSec && !finishCued) {
+            finishCued = true;
+            beep(3, 660);
+        }
+    }
+    
+    // Settings panel
+    const settingsToggle = document.getElementById('settings-toggle');
+    const settingsPanel = document.getElementById('settings');
+    const awakeSwitch = document.getElementById('setting-awake');
+    const soundSwitch = document.getElementById('setting-sound');
+    
+    awakeSwitch.checked = settings.keepAwake;
+    soundSwitch.checked = settings.sound;
+    
+    settingsToggle.addEventListener('click', function() {
+        settingsPanel.hidden = !settingsPanel.hidden;
+        settingsToggle.setAttribute('aria-expanded', String(!settingsPanel.hidden));
+    });
+    
+    awakeSwitch.addEventListener('change', function() {
+        settings.keepAwake = awakeSwitch.checked;
+        saveSettings();
+        if (settings.keepAwake) keepScreenOn();
+        else if (wakeLock) wakeLock.release();
+    });
+    
+    soundSwitch.addEventListener('change', function() {
+        settings.sound = soundSwitch.checked;
+        saveSettings();
+        if (settings.sound) {
+            ensureAudio();
+            beep(1, 880); // so you can hear what it sounds like
+        }
+    });
     
     // Initialize app
     initApp();
@@ -385,6 +483,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function startTimer() {
         if (isRunning) return;
+        if (settings.sound) ensureAudio();
         
         lastTime = Date.now();
         
@@ -396,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function() {
             time += delta;
             timer.textContent = formatTime(time);
             updateProgressBars();
+            checkCues();
         }, 50);
         
         isRunning = true;
@@ -417,6 +517,8 @@ document.addEventListener('DOMContentLoaded', function() {
         clearInterval(interval);
         isRunning = false;
         time = 0;
+        cueStep = 0;
+        finishCued = false;
         timer.textContent = formatTime(time);
         startBtn.disabled = false;
         stopBtn.disabled = true;

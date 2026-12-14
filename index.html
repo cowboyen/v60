@@ -11,7 +11,19 @@
     <header>
       <h1>V60</h1>
       <p>Tetsu Kasuya's metode</p>
+      <button id="settings-toggle" class="settings-toggle" aria-expanded="false" aria-controls="settings">Innstillinger</button>
     </header>
+
+    <section id="settings" class="settings" hidden>
+      <label class="row">
+        <span>Skjermen alltid på</span>
+        <span class="switch"><input type="checkbox" id="setting-awake" checked><i></i></span>
+      </label>
+      <label class="row">
+        <span>Lyd ved neste trinn</span>
+        <span class="switch"><input type="checkbox" id="setting-sound" checked><i></i></span>
+      </label>
+    </section>
 
     <section class="controls">
       <div class="row">
