@@ -29,22 +29,24 @@
         <div class="ratio">1 : <input type="number" id="ratio" value="15" min="1" max="30" step="0.5"></div>
       </div>
 
-      <div class="row">
+      <div class="slider">
         <span class="label">Syrlighet</span>
-        <div class="options">
-          <button id="sweetness" data-acidity="1">Sødme</button>
-          <button id="standard-acidity" data-acidity="0" class="active">Standard</button>
-          <button id="acidity" data-acidity="2">Syrlig</button>
+        <div class="slider-labels" data-for="acidity-slider">
+          <span data-pos="0">Syrlig</span>
+          <span data-pos="1">Standard</span>
+          <span data-pos="2">Sødme</span>
         </div>
+        <input type="range" id="acidity-slider" min="0" max="2" step="1" value="1" aria-label="Syrlighet">
       </div>
 
-      <div class="row">
+      <div class="slider">
         <span class="label">Styrke</span>
-        <div class="options">
-          <button id="lower-strength" data-strength="1">Lav</button>
-          <button id="standard-strength" data-strength="0" class="active">Standard</button>
-          <button id="higher-strength" data-strength="2">Høy</button>
+        <div class="slider-labels" data-for="strength-slider">
+          <span data-pos="0">Lav</span>
+          <span data-pos="1">Standard</span>
+          <span data-pos="2">Høy</span>
         </div>
+        <input type="range" id="strength-slider" min="0" max="2" step="1" value="1" aria-label="Styrke">
       </div>
     </section>
 

@@ -13,15 +13,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const stopBtn = document.getElementById('stop');
     const resetBtn = document.getElementById('reset');
     
-    // Acidity buttons
-    const sweetnessBtn = document.getElementById('sweetness');
-    const standardAcidityBtn = document.getElementById('standard-acidity');
-    const acidityBtn = document.getElementById('acidity');
-    
-    // Strength buttons
-    const lowerStrengthBtn = document.getElementById('lower-strength');
-    const standardStrengthBtn = document.getElementById('standard-strength');
-    const higherStrengthBtn = document.getElementById('higher-strength');
+    // Taste sliders. Position 0, 1, 2 (left to right) maps to a level.
+    const aciditySlider = document.getElementById('acidity-slider');
+    const strengthSlider = document.getElementById('strength-slider');
+    const ACIDITY_BY_POS = [2, 0, 1];  // Syrlig, Standard, Sødme
+    const STRENGTH_BY_POS = [1, 0, 2]; // Lav, Standard, Høy
     
     // State variables
     let coffeeAmount = 20; // g
@@ -71,30 +67,12 @@ document.addEventListener('DOMContentLoaded', function() {
         stopBtn.addEventListener('click', stopTimer);
         resetBtn.addEventListener('click', resetTimer);
         
-        // Set up acidity buttons
-        sweetnessBtn.addEventListener('click', function() {
-            setAcidityLevel(1);
+        // Set up taste sliders
+        setupSlider(aciditySlider, function(pos) {
+            acidityLevel = ACIDITY_BY_POS[pos];
         });
-        
-        standardAcidityBtn.addEventListener('click', function() {
-            setAcidityLevel(0);
-        });
-        
-        acidityBtn.addEventListener('click', function() {
-            setAcidityLevel(2);
-        });
-        
-        // Set up strength buttons
-        lowerStrengthBtn.addEventListener('click', function() {
-            setStrengthLevel(1);
-        });
-        
-        standardStrengthBtn.addEventListener('click', function() {
-            setStrengthLevel(0);
-        });
-        
-        higherStrengthBtn.addEventListener('click', function() {
-            setStrengthLevel(2);
+        setupSlider(strengthSlider, function(pos) {
+            strengthLevel = STRENGTH_BY_POS[pos];
         });
         
         // Set initial values
@@ -122,30 +100,28 @@ document.addEventListener('DOMContentLoaded', function() {
         updateCalculations();
     }
     
-    function setAcidityLevel(level) {
-        acidityLevel = level;
+    function setupSlider(slider, onChange) {
+        const labels = document.querySelectorAll(`.slider-labels[data-for="${slider.id}"] span`);
         
-        // Update UI
-        [sweetnessBtn, standardAcidityBtn, acidityBtn].forEach(btn => btn.classList.remove('active'));
+        function render() {
+            const pos = Number(slider.value);
+            slider.style.setProperty('--fill', `${pos * 50}%`);
+            labels.forEach(label => label.classList.toggle('active', Number(label.dataset.pos) === pos));
+            onChange(pos);
+        }
         
-        if (level === 0) standardAcidityBtn.classList.add('active');
-        else if (level === 1) sweetnessBtn.classList.add('active');
-        else if (level === 2) acidityBtn.classList.add('active');
+        slider.addEventListener('input', function() {
+            render();
+            updateCalculations();
+        });
         
-        updateCalculations();
-    }
-    
-    function setStrengthLevel(level) {
-        strengthLevel = level;
+        // Clicking a label moves the slider there
+        labels.forEach(label => label.addEventListener('click', function() {
+            slider.value = label.dataset.pos;
+            slider.dispatchEvent(new Event('input'));
+        }));
         
-        // Update UI
-        [lowerStrengthBtn, standardStrengthBtn, higherStrengthBtn].forEach(btn => btn.classList.remove('active'));
-        
-        if (level === 0) standardStrengthBtn.classList.add('active');
-        else if (level === 1) lowerStrengthBtn.classList.add('active');
-        else if (level === 2) higherStrengthBtn.classList.add('active');
-        
-        updateCalculations();
+        render();
     }
     
     function updateCalculations() {
