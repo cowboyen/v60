@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 now = 'Vent <small>på at vannet renner gjennom</small>';
                 count = `Fjern dripperen om ${clock(finishSec - t)}`;
             } else {
-                now = 'Vent <small>til toppen er tørr</small>';
+                now = 'Vent';
                 count = `Neste helling om ${clock(step.nextSec - t)}`;
             }
         }
