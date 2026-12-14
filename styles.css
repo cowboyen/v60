@@ -436,16 +436,31 @@ input[type="range"]::-moz-range-thumb {
 .swatch.wait { border: 1px dashed #bdbdbd; }
 .swatch.end { background: var(--accent); }
 
+.accordion {
+  margin-top: 24px;
+  text-align: left;
+}
+
 .accordion summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 0;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   font-size: 15px;
   color: var(--fg);
   cursor: pointer;
   list-style: none;
+}
+
+/* Directly under the visible process view: share its bottom line */
+.process:not([hidden]) + .accordion {
+  margin-top: 0;
+}
+
+.process:not([hidden]) + .accordion summary {
+  border-top: 0;
 }
 
 .accordion summary::-webkit-details-marker {
