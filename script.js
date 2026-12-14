@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const startBtn = document.getElementById('start');
     const stopBtn = document.getElementById('stop');
     const resetBtn = document.getElementById('reset');
+    const processToggle = document.getElementById('process-toggle');
+    const processPanel = document.getElementById('process');
+    const timelineEl = document.getElementById('timeline');
+    const processNow = document.getElementById('process-now');
+    const processCount = document.getElementById('process-count');
     
     // Taste sliders
     const aciditySlider = document.getElementById('acidity-slider'); // -1 (syrlig) to 1 (sødme), continuous
@@ -25,6 +30,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let taste = 0; // -1: most acidity, 0: standard, 1: most sweetness (continuous)
     let strengthLevel = 0; // 0: Standard, 1: Lower Strength, 2: Higher Strength
     let pourSteps = [];
+    let finishSec = 210; // when the dripper comes off
+    const POUR_RATE = 4; // g/s, so a 60 g pour takes about 15 s
     
     // Stopwatch variables
     let time = 0;
@@ -65,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
         startBtn.addEventListener('click', startTimer);
         stopBtn.addEventListener('click', stopTimer);
         resetBtn.addEventListener('click', resetTimer);
+        processToggle.addEventListener('click', toggleProcess);
         
         // Set up taste sliders
         setupSlider(aciditySlider, function(value) {
@@ -147,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Update display
         renderPourSteps();
+        renderTimeline();
         updateProgressBars();
     }
     
@@ -165,6 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
             starts.push(i < 4 ? i * 45 : starts[i - 1] + 30);
         }
         const finish = starts[starts.length - 1] + 45;
+        finishSec = finish;
         const times = starts.map((start, i) => ({
             start: formatClock(start),
             end: formatClock(i + 1 < starts.length ? starts[i + 1] : finish)
@@ -177,7 +187,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 timeStart: times[i].start,
                 timeEnd: times[i].end,
                 amount: pourAmounts[i],
-                total: totalAmounts[i]
+                total: totalAmounts[i],
+                startSec: starts[i],
+                nextSec: i + 1 < starts.length ? starts[i + 1] : finish,
+                // Pouring takes time, but never fills the whole gap to the next pour
+                pourSec: Math.min(pourAmounts[i] / POUR_RATE, ((i + 1 < starts.length ? starts[i + 1] : finish) - starts[i]) * 0.8)
             });
         }
     }
@@ -251,6 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function updateProgressBars() {
+        updateProcess();
         pourSteps.forEach((step, index) => {
             const progressBar = document.getElementById(`progress-${index}`);
             if (!progressBar) return;
@@ -292,6 +307,66 @@ document.addEventListener('DOMContentLoaded', function() {
         return `${padZero(minutes)}:${padZero(seconds)}.${padZero(milliseconds, 3)}`;
     }
     
+    function toggleProcess() {
+        processPanel.hidden = !processPanel.hidden;
+        processToggle.textContent = processPanel.hidden ? 'Vis prosess' : 'Skjul prosess';
+    }
+    
+    // Pour blocks, waiting gaps and the finish marker on a time axis
+    function renderTimeline() {
+        const pct = sec => `${(sec / finishSec) * 100}%`;
+        let html = '<div class="timeline-axis"></div>';
+        
+        for (let sec = 0; sec <= finishSec; sec += 15) {
+            const major = sec % 60 === 0;
+            html += `<div class="timeline-tick${major ? ' major' : ''}" style="left:${pct(sec)}"></div>`;
+            if (major && sec > 0) {
+                html += `<div class="timeline-label" style="left:${pct(sec)}">${sec / 60}:00</div>`;
+            }
+        }
+        
+        pourSteps.forEach(step => {
+            html += `<div class="timeline-pour" style="left:${pct(step.startSec)};width:${(step.pourSec / finishSec) * 100}%"></div>`;
+        });
+        html += `<div class="timeline-end" style="left:${pct(finishSec - 5)};width:${(5 / finishSec) * 100}%"></div>`;
+        html += '<div class="timeline-playhead" id="playhead"></div>';
+        
+        timelineEl.innerHTML = html;
+    }
+    
+    // Move the playhead and say what to do right now
+    function updateProcess() {
+        const playhead = document.getElementById('playhead');
+        if (!playhead || !pourSteps.length) return;
+        
+        const t = time / 1000;
+        playhead.style.left = `${Math.min(t / finishSec, 1) * 100}%`;
+        
+        const clock = sec => formatClock(Math.max(0, Math.ceil(sec)));
+        const last = pourSteps[pourSteps.length - 1];
+        let now = '';
+        let count = '';
+        
+        if (t >= finishSec) {
+            now = 'Fjern dripperen';
+        } else {
+            const step = pourSteps.find(s => t >= s.startSec && t < s.nextSec);
+            if (t < step.startSec + step.pourSec) {
+                now = `Hell til ${formatMl(step.total)} ml`;
+                count = clock(step.startSec + step.pourSec - t);
+            } else if (step === last) {
+                now = 'Vent <small>på at vannet renner gjennom</small>';
+                count = `Fjern dripperen om ${clock(finishSec - t)}`;
+            } else {
+                now = 'Vent <small>til toppen er tørr</small>';
+                count = `Neste helling om ${clock(step.nextSec - t)}`;
+            }
+        }
+        
+        processNow.innerHTML = now;
+        processCount.textContent = count;
+    }
+    
     // Seconds to "mm:ss"
     function formatClock(totalSeconds) {
         return `${padZero(Math.floor(totalSeconds / 60))}:${padZero(totalSeconds % 60)}`;
@@ -319,6 +394,7 @@ document.addEventListener('DOMContentLoaded', function() {
         isRunning = true;
         startBtn.disabled = true;
         stopBtn.disabled = false;
+        processToggle.hidden = false;
     }
     
     function stopTimer() {
@@ -337,6 +413,9 @@ document.addEventListener('DOMContentLoaded', function() {
         timer.textContent = formatTime(time);
         startBtn.disabled = false;
         stopBtn.disabled = true;
+        processToggle.hidden = true;
+        processPanel.hidden = true;
+        processToggle.textContent = 'Vis prosess';
         updateProgressBars();
     }
 });

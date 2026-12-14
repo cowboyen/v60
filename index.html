@@ -61,8 +61,19 @@
       <div id="timer">00:00.000</div>
       <div class="stopwatch-controls">
         <button id="start">Start</button>
-        <button id="stop" disabled>Stopp</button>
+        <button id="stop" disabled>Pause</button>
         <button id="reset">Nullstill</button>
+      </div>
+      <button id="process-toggle" class="text-toggle" hidden>Vis prosess</button>
+
+      <div id="process" class="process" hidden>
+        <div id="timeline" class="timeline" aria-hidden="true"></div>
+        <div class="process-status">
+          <span id="process-now"></span>
+          <span id="process-count"></span>
+        </div>
+        <p class="process-tips">Fylte felt er hell. Åpent rom er ventetid, der toppen av kaffen skal bli tørr før neste helling.</p>
+        <p class="process-tips">Ikke tørr ved neste helling: malingen er for fin, prøv grovere. Tørr lenge før: for grov, prøv finere.</p>
       </div>
     </section>
   </main>
