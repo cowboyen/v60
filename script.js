@@ -153,9 +153,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Calculate cumulative totals
         const totalAmounts = calculateTotalAmounts(pourAmounts);
         
-        // Standard colors for steps (extended to 6 steps)
-        const colors = ["#8c5642", "#9d6953", "#a87764", "#b38575", "#bf9486", "#c6a395"];
-        
         // Standard times for steps (extended to 6 steps)
         const times = [
             { start: "00:00", end: "00:45" },
@@ -173,8 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 timeStart: times[i].start,
                 timeEnd: times[i].end,
                 amount: pourAmounts[i],
-                total: totalAmounts[i],
-                color: colors[i]
+                total: totalAmounts[i]
             });
         }
     }
@@ -338,8 +334,7 @@ document.addEventListener('DOMContentLoaded', function() {
         pourSteps.forEach((step, index) => {
             const stepElement = document.createElement('div');
             stepElement.className = 'pour-step';
-            stepElement.style.backgroundColor = step.color;
-            
+
             // Create progress bar
             const progressBar = document.createElement('div');
             progressBar.className = 'progress-bar';
@@ -352,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add amount info
             const amount = document.createElement('div');
             amount.className = 'pour-amount';
-            amount.innerHTML = `${step.total.toFixed(1)}ml. <span class="pour-detail">(${step.amount.toFixed(1)}ml.)</span>`;
+            amount.innerHTML = `${step.total.toFixed(0)} ml<span class="pour-detail">+${step.amount.toFixed(0)}</span>`;
             
             // Add time info
             const time = document.createElement('div');
@@ -379,16 +374,16 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (time < startMs) {
                 // Not started
-                progressBar.style.height = '0%';
+                progressBar.style.width = '0%';
             } else if (time >= endMs) {
                 // Completed
-                progressBar.style.height = '100%';
+                progressBar.style.width = '100%';
             } else {
                 // In progress
                 const duration = endMs - startMs;
                 const elapsed = time - startMs;
                 const percent = Math.min(100, (elapsed / duration) * 100);
-                progressBar.style.height = `${percent}%`;
+                progressBar.style.width = `${percent}%`;
             }
         });
     }

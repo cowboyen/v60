@@ -1,79 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="no">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>V60 Kaffekalulator</title>
+  <title>V60</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="coffee-calculator">
-    <h1>V60 Kaffekalulator</h1>
-    <p class="description">Basert på Tetsu Kasuya's metode</p>
-    
-    <div class="control-panel">
-      <div class="input-group">
-        <label for="ratio">Ratio (1:</label>
-        <input type="number" id="ratio" value="15" min="1" max="30" step="0.5">
-        <span>)</span>
+  <main>
+    <header>
+      <h1>V60</h1>
+      <p>Tetsu Kasuya's metode</p>
+    </header>
+
+    <section class="controls">
+      <div class="row">
+        <label for="weight-value">Kaffe</label>
+        <div class="stepper">
+          <button id="decrement" aria-label="Mindre kaffe">-</button>
+          <input type="number" id="weight-value" value="20">
+          <span id="weight-unit">g</span>
+          <button id="increment" aria-label="Mer kaffe">+</button>
+        </div>
       </div>
-      
-      <div class="selector-group">
-        <label>Syrlighet</label>
-        <div class="button-group">
-          <button id="sweetness" data-acidity="1">Mer sødme</button>
+
+      <div class="row">
+        <label for="ratio">Ratio</label>
+        <div class="ratio">1 : <input type="number" id="ratio" value="15" min="1" max="30" step="0.5"></div>
+      </div>
+
+      <div class="row">
+        <span class="label">Syrlighet</span>
+        <div class="options">
+          <button id="sweetness" data-acidity="1">Sødme</button>
           <button id="standard-acidity" data-acidity="0" class="active">Standard</button>
-          <button id="acidity" data-acidity="2">Mer syrlighet</button>
+          <button id="acidity" data-acidity="2">Syrlig</button>
         </div>
       </div>
-      
-      <div class="selector-group">
-        <label>Styrke</label>
-        <div class="button-group">
-          <button id="lower-strength" data-strength="1">Lavere styrke</button>
+
+      <div class="row">
+        <span class="label">Styrke</span>
+        <div class="options">
+          <button id="lower-strength" data-strength="1">Lav</button>
           <button id="standard-strength" data-strength="0" class="active">Standard</button>
-          <button id="higher-strength" data-strength="2">Høyere styrke</button>
+          <button id="higher-strength" data-strength="2">Høy</button>
         </div>
       </div>
-      
-      <div class="weight-input">
-        <label>Kaffemengde:</label>
-        <div class="input-wrapper">
-          <button id="decrement">-</button>
-          <div class="input-container">
-            <input type="number" id="weight-value" value="20">
-            <span id="weight-unit">g</span>
-          </div>
-          <button id="increment">+</button>
-        </div>
+    </section>
+
+    <p class="totals">
+      <span id="total-coffee">20.0 g</span> kaffe
+      <i>/</i>
+      <span id="total-water">300.0 ml</span> vann
+    </p>
+
+    <section id="pour-steps"></section>
+
+    <section class="stopwatch">
+      <div id="timer">00:00.000</div>
+      <div class="stopwatch-controls">
+        <button id="start">Start</button>
+        <button id="stop" disabled>Stopp</button>
+        <button id="reset">Nullstill</button>
       </div>
-      
-      <div class="totals">
-        <div class="total-item">
-          <span class="total-label">Total mengde kaffe:</span>
-          <span id="total-coffee" class="total-value">20.0 g</span>
-        </div>
-        <div class="total-item">
-          <span class="total-label">Total mengde vann:</span>
-          <span id="total-water" class="total-value">300.0 ml</span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="results-container">
-      <h2>Bryggeguide</h2>
-      <div id="pour-steps"></div>
-      
-      <div class="stopwatch">
-        <div id="timer">00:00.000</div>
-        <div class="stopwatch-controls">
-          <button id="start">START</button>
-          <button id="stop" disabled>STOP</button>
-          <button id="reset">RESET</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>
