@@ -347,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add amount info
             const amount = document.createElement('div');
             amount.className = 'pour-amount';
-            amount.innerHTML = `${step.total.toFixed(0)} ml<span class="pour-detail">+${step.amount.toFixed(0)}</span>`;
+            amount.innerHTML = `${formatMl(step.total)} ml<span class="pour-detail">(+${formatMl(step.amount)} ml)</span>`;
             
             // Add time info
             const time = document.createElement('div');
@@ -386,6 +386,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 progressBar.style.width = `${percent}%`;
             }
         });
+    }
+    
+    // Whole numbers without decimals, otherwise one decimal (e.g. 81 or 67.5)
+    function formatMl(value) {
+        return Number.isInteger(value) ? String(value) : value.toFixed(1);
     }
     
     function timeToMs(timeString) {
