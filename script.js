@@ -325,6 +325,13 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
+        // Waiting gaps, drawn as open boxes between the pours
+        pourSteps.forEach((step, i) => {
+            const from = step.startSec + step.pourSec;
+            const to = i + 1 < pourSteps.length ? step.nextSec : finishSec - 5;
+            html += `<div class="timeline-wait" style="left:${pct(from)};width:${((to - from) / finishSec) * 100}%"></div>`;
+        });
+        
         pourSteps.forEach(step => {
             html += `<div class="timeline-pour" style="left:${pct(step.startSec)};width:${(step.pourSec / finishSec) * 100}%"></div>`;
         });

@@ -68,12 +68,19 @@
 
       <div id="process" class="process" hidden>
         <div id="timeline" class="timeline" aria-hidden="true"></div>
+        <div class="legend">
+          <span class="legend-item"><i class="swatch pour"></i>Hell</span>
+          <span class="legend-item"><i class="swatch wait"></i>Vent</span>
+          <span class="legend-item"><i class="swatch end"></i>Ta av</span>
+        </div>
         <div class="process-status">
           <span id="process-now"></span>
           <span id="process-count"></span>
         </div>
-        <p class="process-tips">Fylte felt er hell. Åpent rom er ventetid, der toppen av kaffen skal bli tørr før neste helling.</p>
-        <p class="process-tips">Ikke tørr ved neste helling: malingen er for fin, prøv grovere. Tørr lenge før: for grov, prøv finere.</p>
+        <div class="grind">
+          <div class="grind-row"><span>Våt ved neste helling</span><i>→</i><b>Grovere</b></div>
+          <div class="grind-row"><span>Tørr lenge før</span><i>→</i><b>Finere</b></div>
+        </div>
       </div>
     </section>
   </main>
