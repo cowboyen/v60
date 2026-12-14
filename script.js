@@ -347,7 +347,8 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add amount info
             const amount = document.createElement('div');
             amount.className = 'pour-amount';
-            amount.innerHTML = `${formatMl(step.total)} ml<span class="pour-detail">(+${formatMl(step.amount)} ml)</span>`;
+            amount.innerHTML = `${formatMl(step.total)} ml` +
+                (index > 0 ? `<span class="pour-detail">(+${formatMl(step.amount)} ml)</span>` : '');
             
             // Add time info
             const time = document.createElement('div');
