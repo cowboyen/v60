@@ -436,8 +436,34 @@ input[type="range"]::-moz-range-thumb {
 .swatch.wait { border: 1px dashed #bdbdbd; }
 .swatch.end { background: var(--accent); }
 
-.grind {
-  margin-top: 4px;
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--fg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary svg {
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.accordion[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.accordion summary:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 3px;
 }
 
 .grind-row {
