@@ -484,9 +484,12 @@ input[type="range"]::-moz-range-thumb {
 .grind-row {
   text-wrap: pretty;
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
   font-size: 13px;
   color: var(--muted);
+}
+
+.grind-row:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .grind-row b {
