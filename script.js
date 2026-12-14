@@ -37,8 +37,29 @@ document.addEventListener('DOMContentLoaded', function() {
     let interval = null;
     let lastTime = Date.now();
     
+    // Keep the screen on while the page is open
+    let wakeLock = null;
+    
+    async function keepScreenOn() {
+        if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', function() {
+                wakeLock = null;
+            });
+        } catch (err) {
+            // Not allowed or unsupported: the page works the same without it
+            wakeLock = null;
+        }
+    }
+    
+    document.addEventListener('visibilitychange', keepScreenOn);
+    // Some browsers only grant the lock after a user gesture
+    document.addEventListener('pointerdown', keepScreenOn);
+    
     // Initialize app
     initApp();
+    keepScreenOn();
     
     function initApp() {
         // Set up event listeners
