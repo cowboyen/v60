@@ -181,9 +181,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function calculatePourAmounts() {
         // The first 40% of the water is split over two pours. The acidity slider
-        // moves the split: standard is 20% + 20%, most sweetness 16% + 24%,
-        // most acidity 24% + 16%.
-        const firstShare = 0.5 - 0.1 * taste;
+        // moves the split: standard is 50/50, most sweetness 5/12 + 7/12 and most
+        // acidity 7/12 + 5/12 (e.g. 50 + 70 ml and 70 + 50 ml at 20 g coffee, 1:15).
+        const firstShare = 0.5 - taste / 12;
         const amounts = [
             waterAmount * 0.4 * firstShare,
             waterAmount * 0.4 * (1 - firstShare)
