@@ -31,20 +31,19 @@
 
       <div class="slider">
         <span class="label">Syrlighet</span>
-        <div class="slider-labels" data-for="acidity-slider">
-          <span data-pos="0">Syrlig</span>
-          <span data-pos="1">Standard</span>
-          <span data-pos="2">Sødme</span>
+        <div class="slider-labels two" data-for="acidity-slider">
+          <span data-value="-1">Syrlig</span>
+          <span data-value="1">Sødme</span>
         </div>
-        <input type="range" id="acidity-slider" min="0" max="2" step="1" value="1" aria-label="Syrlighet">
+        <input type="range" id="acidity-slider" min="-1" max="1" step="0.01" value="0" aria-label="Syrlighet">
       </div>
 
       <div class="slider">
         <span class="label">Styrke</span>
         <div class="slider-labels" data-for="strength-slider">
-          <span data-pos="0">Lav</span>
-          <span data-pos="1">Standard</span>
-          <span data-pos="2">Høy</span>
+          <span data-value="0">Lav</span>
+          <span data-value="1">Standard</span>
+          <span data-value="2">Høy</span>
         </div>
         <input type="range" id="strength-slider" min="0" max="2" step="1" value="1" aria-label="Styrke">
       </div>

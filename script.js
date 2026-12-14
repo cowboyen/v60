@@ -13,17 +13,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const stopBtn = document.getElementById('stop');
     const resetBtn = document.getElementById('reset');
     
-    // Taste sliders. Position 0, 1, 2 (left to right) maps to a level.
-    const aciditySlider = document.getElementById('acidity-slider');
-    const strengthSlider = document.getElementById('strength-slider');
-    const ACIDITY_BY_POS = [2, 0, 1];  // Syrlig, Standard, Sødme
-    const STRENGTH_BY_POS = [1, 0, 2]; // Lav, Standard, Høy
+    // Taste sliders
+    const aciditySlider = document.getElementById('acidity-slider'); // -1 (syrlig) to 1 (sødme), continuous
+    const strengthSlider = document.getElementById('strength-slider'); // 0 (lav), 1 (standard), 2 (høy)
+    const STRENGTH_LEVEL = [1, 0, 2];
     
     // State variables
     let coffeeAmount = 20; // g
     let ratio = 15;
     let waterAmount = 300; // ml
-    let acidityLevel = 0; // 0: Standard, 1: More Sweetness, 2: More Acidity
+    let taste = 0; // -1: most acidity, 0: standard, 1: most sweetness (continuous)
     let strengthLevel = 0; // 0: Standard, 1: Lower Strength, 2: Higher Strength
     let pourSteps = [];
     
@@ -68,11 +67,11 @@ document.addEventListener('DOMContentLoaded', function() {
         resetBtn.addEventListener('click', resetTimer);
         
         // Set up taste sliders
-        setupSlider(aciditySlider, function(pos) {
-            acidityLevel = ACIDITY_BY_POS[pos];
-        });
-        setupSlider(strengthSlider, function(pos) {
-            strengthLevel = STRENGTH_BY_POS[pos];
+        setupSlider(aciditySlider, function(value) {
+            taste = value;
+        }, 0.06);
+        setupSlider(strengthSlider, function(value) {
+            strengthLevel = STRENGTH_LEVEL[value];
         });
         
         // Set initial values
@@ -100,14 +99,22 @@ document.addEventListener('DOMContentLoaded', function() {
         updateCalculations();
     }
     
-    function setupSlider(slider, onChange) {
+    // snap: optional distance from the middle where the slider sticks to standard
+    function setupSlider(slider, onChange, snap = 0) {
         const labels = document.querySelectorAll(`.slider-labels[data-for="${slider.id}"] span`);
+        const min = Number(slider.min);
+        const max = Number(slider.max);
         
         function render() {
-            const pos = Number(slider.value);
-            slider.style.setProperty('--fill', `${pos * 50}%`);
-            labels.forEach(label => label.classList.toggle('active', Number(label.dataset.pos) === pos));
-            onChange(pos);
+            let value = Number(slider.value);
+            const middle = (min + max) / 2;
+            if (snap && Math.abs(value - middle) < snap) {
+                value = middle;
+                slider.value = middle;
+            }
+            slider.style.setProperty('--fill', `${((value - min) / (max - min)) * 100}%`);
+            labels.forEach(label => label.classList.toggle('active', Number(label.dataset.value) === value));
+            onChange(value);
         }
         
         slider.addEventListener('input', function() {
@@ -117,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Clicking a label moves the slider there
         labels.forEach(label => label.addEventListener('click', function() {
-            slider.value = label.dataset.pos;
+            slider.value = label.dataset.value;
             slider.dispatchEvent(new Event('input'));
         }));
         
@@ -173,140 +180,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function calculatePourAmounts() {
-        // This function now calculates pour amounts by working with exact percentages
-        // of total water without rounding until the end
-        let amounts = [];
+        // The first 40% of the water is split over two pours. The acidity slider
+        // moves the split: standard is 20% + 20%, most sweetness 16% + 24%,
+        // most acidity 24% + 16%.
+        const firstShare = 0.5 - 0.1 * taste;
+        const amounts = [
+            waterAmount * 0.4 * firstShare,
+            waterAmount * 0.4 * (1 - firstShare)
+        ];
         
-        if (acidityLevel === 1 && strengthLevel === 2) {
-            // More sweetness and higher strength: 6 steps
-            // Example at 30g coffee: 72ml, 180ml, 247.5ml, 315ml, 382.5ml, 450ml
-            
-            // First pour: 16% of total
-            amounts.push(waterAmount * 0.16); // 72ml at 30g
-            
-            // Second pour: additional 24% to reach 40% of total
-            amounts.push(waterAmount * 0.24); // 108ml at 30g to reach 180ml
-            
-            // Remaining 4 pours: each 15% of total
-            for (let i = 0; i < 4; i++) {
-                amounts.push(waterAmount * 0.15); // 67.5ml each at 30g
-            }
-        }
-        else if (acidityLevel === 1 && strengthLevel === 0) {
-            // More sweetness and standard strength: 5 steps
-            // Example at 30g coffee: 72ml, 180ml, 270ml, 360ml, 450ml
-            
-            // First pour: 16% of total
-            amounts.push(waterAmount * 0.16); // 72ml at 30g
-            
-            // Second pour: additional 24% to reach 40% of total
-            amounts.push(waterAmount * 0.24); // 108ml at 30g to reach 180ml
-            
-            // Remaining 3 pours: each 20% of total
-            for (let i = 0; i < 3; i++) {
-                amounts.push(waterAmount * 0.20); // 90ml each at 30g
-            }
-        } 
-        else if ((acidityLevel === 0 || acidityLevel === 1) && strengthLevel === 1) {
-            // Standard/More sweetness with lower strength: 4 steps
-            if (acidityLevel === 0) {
-                // Standard acidity and lower strength
-                // Example at 30g coffee: 90ml, 180ml, 315ml, 450ml
-                
-                // First pour: 20% of total
-                amounts.push(waterAmount * 0.20); // 90ml at 30g
-                
-                // Second pour: additional 20% to reach 40% of total
-                amounts.push(waterAmount * 0.20); // 90ml at 30g to reach 180ml
-            } else {
-                // More sweetness and lower strength
-                // Example at 30g coffee: 72ml, 180ml, 315ml, 450ml
-                
-                // First pour: 16% of total
-                amounts.push(waterAmount * 0.16); // 72ml at 30g
-                
-                // Second pour: additional 24% to reach 40% of total
-                amounts.push(waterAmount * 0.24); // 108ml at 30g to reach 180ml
-            }
-            
-            // Remaining 2 pours: each 30% of total
-            amounts.push(waterAmount * 0.30); // 135ml at 30g
-            amounts.push(waterAmount * 0.30); // 135ml at 30g
-        } 
-        else if (acidityLevel === 2 && strengthLevel === 2) {
-            // More acidity and higher strength: 6 steps
-            // Example at 30g coffee: 108ml, 180ml, 247.5ml, 315ml, 382.5ml, 450ml
-            
-            // First pour: 24% of total
-            amounts.push(waterAmount * 0.24); // 108ml at 30g
-            
-            // Second pour: additional 16% to reach 40% of total
-            amounts.push(waterAmount * 0.16); // 72ml at 30g to reach 180ml
-            
-            // Remaining 4 pours: each 15% of total
-            for (let i = 0; i < 4; i++) {
-                amounts.push(waterAmount * 0.15); // 67.5ml each at 30g
-            }
-        }
-        else if (acidityLevel === 0 && strengthLevel === 2) {
-            // Standard acidity and higher strength: 6 steps
-            // Example at 30g coffee: 90ml, 180ml, 247.5ml, 315ml, 382.5ml, 450ml
-            
-            // First pour: 20% of total
-            amounts.push(waterAmount * 0.20); // 90ml at 30g
-            
-            // Second pour: additional 20% to reach 40% of total
-            amounts.push(waterAmount * 0.20); // 90ml at 30g to reach 180ml
-            
-            // Remaining 4 pours: each 15% of total
-            for (let i = 0; i < 4; i++) {
-                amounts.push(waterAmount * 0.15); // 67.5ml each at 30g
-            }
-        }
-        else if (acidityLevel === 2 && strengthLevel === 0) {
-            // More acidity and standard strength: 5 steps
-            // Example at 30g coffee: 108ml, 180ml, 270ml, 360ml, 450ml
-            
-            // First pour: 24% of total
-            amounts.push(waterAmount * 0.24); // 108ml at 30g
-            
-            // Second pour: additional 16% to reach 40% of total
-            amounts.push(waterAmount * 0.16); // 72ml at 30g to reach 180ml
-            
-            // Remaining 3 pours: each 20% of total
-            for (let i = 0; i < 3; i++) {
-                amounts.push(waterAmount * 0.20); // 90ml each at 30g
-            }
-        } 
-        else if (acidityLevel === 2 && strengthLevel === 1) {
-            // More acidity and lower strength: 4 steps
-            // Example at 30g coffee: 108ml, 180ml, 315ml, 450ml
-            
-            // First pour: 24% of total
-            amounts.push(waterAmount * 0.24); // 108ml at 30g
-            
-            // Second pour: additional 16% to reach 40% of total
-            amounts.push(waterAmount * 0.16); // 72ml at 30g to reach 180ml
-            
-            // Remaining 2 pours: each 30% of total
-            amounts.push(waterAmount * 0.30); // 135ml at 30g
-            amounts.push(waterAmount * 0.30); // 135ml at 30g
-        }
-        else {
-            // Standard acidity with standard strength: 5 steps
-            // Example at 30g coffee: 90ml, 180ml, 270ml, 360ml, 450ml
-            
-            // First pour: 20% of total
-            amounts.push(waterAmount * 0.20); // 90ml at 30g
-            
-            // Second pour: additional 20% to reach 40% of total
-            amounts.push(waterAmount * 0.20); // 90ml at 30g to reach 180ml
-            
-            // Remaining 3 pours: each 20% of total
-            for (let i = 0; i < 3; i++) {
-                amounts.push(waterAmount * 0.20); // 90ml each at 30g
-            }
-        }
+        // The remaining 60% is split over 2, 3 or 4 pours depending on strength
+        const laterPours = { 1: [0.30, 0.30], 0: [0.20, 0.20, 0.20], 2: [0.15, 0.15, 0.15, 0.15] }[strengthLevel];
+        laterPours.forEach(share => amounts.push(waterAmount * share));
         
         // Round amounts only at the end to preserve decimal precision
         return amounts.map(amount => Math.round(amount * 10) / 10);

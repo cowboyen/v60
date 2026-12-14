@@ -147,6 +147,11 @@ input[type="number"]::-webkit-outer-spin-button {
 .slider-labels span:nth-child(2) { text-align: center; }
 .slider-labels span:nth-child(3) { text-align: right; }
 
+.slider-labels.two {
+  display: flex;
+  justify-content: space-between;
+}
+
 .slider-labels span.active {
   color: var(--fg);
 }
@@ -173,6 +178,18 @@ input[type="range"]::-moz-range-track {
   height: 2px;
   border-radius: 1px;
   background: linear-gradient(to right, var(--fg) var(--fill), var(--line) var(--fill));
+}
+
+input[type="range"]:focus-visible {
+  outline: none;
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.12);
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.12);
 }
 
 input[type="range"]::-webkit-slider-thumb {
