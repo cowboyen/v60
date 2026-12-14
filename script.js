@@ -157,15 +157,18 @@ document.addEventListener('DOMContentLoaded', function() {
         // Calculate cumulative totals
         const totalAmounts = calculateTotalAmounts(pourAmounts);
         
-        // Standard times for steps (extended to 6 steps)
-        const times = [
-            { start: "00:00", end: "00:45" },
-            { start: "00:45", end: "01:30" },
-            { start: "01:30", end: "02:15" },
-            { start: "02:15", end: "03:00" },
-            { start: "03:00", end: "03:45" },
-            { start: "03:45", end: "04:30" }
-        ];
+        // Pour times follow Philocoffea's 4:6 guide (Kasuya's own): pours at
+        // 0:00, 0:45, 1:30, 2:15 and 2:45, dripper off at 3:30. With more pours
+        // the extra ones follow every 30 s, and the finish is 45 s after the last.
+        const starts = [];
+        for (let i = 0; i < pourAmounts.length; i++) {
+            starts.push(i < 4 ? i * 45 : starts[i - 1] + 30);
+        }
+        const finish = starts[starts.length - 1] + 45;
+        const times = starts.map((start, i) => ({
+            start: formatClock(start),
+            end: formatClock(i + 1 < starts.length ? starts[i + 1] : finish)
+        }));
         
         // Build pour steps array
         pourSteps = [];
@@ -287,6 +290,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const milliseconds = Math.floor((ms % 1000) / 10);
         
         return `${padZero(minutes)}:${padZero(seconds)}.${padZero(milliseconds, 3)}`;
+    }
+    
+    // Seconds to "mm:ss"
+    function formatClock(totalSeconds) {
+        return `${padZero(Math.floor(totalSeconds / 60))}:${padZero(totalSeconds % 60)}`;
     }
     
     function padZero(num, length = 2) {
